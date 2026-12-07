@@ -169,7 +169,7 @@ python test_endpoints.py
 | **Adeel Abbas** | GitHub, UI/UX |
 | **Ritik** | Frontend, UI/UX |
 | **Ali Tauseef** | Debugging & Testing |
-| **Sayyed Tahzeeba** | Data Analyst, Resources |
+| **Tanveer Arif** | Java Developer |
 
 ---
 
