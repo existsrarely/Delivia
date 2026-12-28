@@ -128,8 +128,8 @@ No dependencies to install — pure Python standard library.
 
 ```bash
 # Clone the repo
-git clone https://github.com/<your-username>/delivia.git
-cd delivia
+git clone https://github.com/existsrarely/Delivia.git
+cd Delivia
 
 # Run the server (defaults to port 3000)
 python server.py
@@ -182,3 +182,11 @@ This project is submitted as part of Smart India Hackathon (SIH-PS 26205). See [
 <div align="center">
 Made with 🛵 by <b>Team VisionX</b>
 </div>
+
+## Feedback welcome
+Try it, open an issue with what worked or broke, or suggest one improvement. Honest feedback is more useful than a star — but a star helps other people find it.
+
+## More projects
+- [Ask First — safe shopping agent](https://github.com/existsrarely/safe-shop-agent) — compares sample listings and stops for approval before any payment step (demo only, no payment code).
+- [AgentDesk AI](https://github.com/existsrarely/agentdesk-ai) — visual AI-agent workflow builder that runs locally, demo mode needs no API key.
+- [Delivia](https://github.com/existsrarely/Delivia) — route-matched food delivery prototype for highway travellers, hand-off only at safe pull-over points (SIH 2026, Team VisionX).
