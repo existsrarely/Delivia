@@ -190,3 +190,4 @@ Try it, open an issue with what worked or broke, or suggest one improvement. Hon
 - [Ask First — safe shopping agent](https://github.com/existsrarely/safe-shop-agent) — compares sample listings and stops for approval before any payment step (demo only, no payment code).
 - [AgentDesk AI](https://github.com/existsrarely/agentdesk-ai) — visual AI-agent workflow builder that runs locally, demo mode needs no API key.
 - [Delivia](https://github.com/existsrarely/Delivia) — route-matched food delivery prototype for highway travellers, hand-off only at safe pull-over points (SIH 2026, Team VisionX).
+- [Student Agent Skills](https://github.com/existsrarely/student-agent-skills) — five plain-text agent skills for students: DSA tutor, notes maker, resume checker, LinkedIn post and GitHub README writers (MIT).
