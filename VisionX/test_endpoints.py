@@ -5,6 +5,7 @@ Verifies all REST API endpoints, AI/ML models, and static asset delivery.
 """
 
 import json
+import urllib.error
 import urllib.request
 
 BASE_URL = "http://127.0.0.1:3000"
@@ -37,6 +38,49 @@ def test_post_endpoint(path, payload, expected_status=200):
     except Exception as e:
         print(f"  [FAIL] POST {path} -> {e}")
         return None
+
+def test_post_invalid(path, payload, expected_status=400):
+    """POST a payload that should be rejected with a JSON error."""
+    url = f"{BASE_URL}{path}"
+    try:
+        data = json.dumps(payload).encode('utf-8')
+        req = urllib.request.Request(url, data=data, headers={'Content-Type': 'application/json'}, method='POST')
+        with urllib.request.urlopen(req) as response:
+            print(f"  [FAIL] POST {path} {payload!r} -> expected {expected_status}, got {response.status}")
+            return False
+    except urllib.error.HTTPError as e:
+        try:
+            body = json.loads(e.read().decode('utf-8'))
+        except Exception:
+            body = {}
+        ok = e.code == expected_status and isinstance(body.get('error'), str) and bool(body['error'])
+        print(f"  [{'PASS' if ok else 'FAIL'}] POST {path} {payload!r} -> {e.code} {body.get('error')}")
+        return ok
+    except Exception as e:
+        print(f"  [FAIL] POST {path} {payload!r} -> {e}")
+        return False
+
+
+def test_get_invalid(path, expected_status=400):
+    """GET a URL that should be rejected with a JSON error."""
+    url = f"{BASE_URL}{path}"
+    try:
+        req = urllib.request.Request(url)
+        with urllib.request.urlopen(req) as response:
+            print(f"  [FAIL] GET {path} -> expected {expected_status}, got {response.status}")
+            return False
+    except urllib.error.HTTPError as e:
+        try:
+            body = json.loads(e.read().decode('utf-8'))
+        except Exception:
+            body = {}
+        ok = e.code == expected_status and isinstance(body.get('error'), str) and bool(body['error'])
+        print(f"  [{'PASS' if ok else 'FAIL'}] GET {path} -> {e.code} {body.get('error')}")
+        return ok
+    except Exception as e:
+        print(f"  [FAIL] GET {path} -> {e}")
+        return False
+
 
 def main():
     print("==================================================")
@@ -84,6 +128,29 @@ def main():
         "weather": "CLEAR",
         "tollCountEnRoute": 1
     })
+
+    # 9. Invalid numeric input handling (HTTP 400 + JSON error, server stays up)
+    print("\nTesting Invalid Numeric Input Handling...")
+    for payload in (
+        {"distanceKm": "abc"},
+        {"distanceKm": -5},
+        {"currentSpeedKmph": "fast"},
+        {"currentSpeedKmph": -1},
+        {"tollCountEnRoute": 1.5},
+        {"lat": "north"},
+        {"latitude": 91},
+        {"lng": -181},
+    ):
+        test_post_invalid('/api/ml/eta-refine', payload)
+    for path in (
+        '/api/restaurants?lat=abc&lng=77.5',
+        '/api/restaurants?lat=95&lng=77.5',
+        '/api/restaurants?lat=28.6&lng=-181',
+    ):
+        test_get_invalid(path)
+
+    # Server must still be alive after bad requests
+    test_get_endpoint('/api/health')
 
     print("\n==================================================")
     print("ALL TESTS COMPLETED SUCCESSFULLY!")
