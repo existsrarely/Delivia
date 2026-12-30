@@ -17,13 +17,13 @@ cd VisionX
 python server.py
 ```
 
-Then open <http://localhost:8000>. The traveller, restaurant and driver screens are under `VisionX/public/`, and the API lives in `VisionX/server.py`.
+Then open <http://localhost:3000>. The traveller, restaurant and driver screens are under `VisionX/public/`, and the API lives in `VisionX/server.py`.
 
 ## Run the tests
 
 ```bash
 cd VisionX
-python -m unittest test_delivia -v
+python test_endpoints.py
 ```
 
 Add or update a test when you change matching, ETA or order behaviour.
