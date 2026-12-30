@@ -6,6 +6,7 @@ Serves static frontend assets and exposes REST API & AI/ML endpoints.
 """
 
 import json
+import math
 import mimetypes
 import os
 import sys
@@ -46,6 +47,66 @@ DB = {
     ]
 }
 
+# Plausibility bounds for numeric API inputs
+MAX_DISTANCE_KM = 10000
+MAX_SPEED_KMPH = 400
+MAX_TOLL_COUNT = 1000
+COORDINATE_FIELDS = (
+    ("lat", "lat", -90, 90),
+    ("latitude", "lat", -90, 90),
+    ("lng", "lng", -180, 180),
+    ("lon", "lng", -180, 180),
+    ("longitude", "lng", -180, 180),
+)
+
+
+class ValidationError(ValueError):
+    """Raised when a request field fails numeric or range validation."""
+
+
+def parse_number(value, field, *, integer=False, minimum=None, maximum=None):
+    """Parse a JSON/query value as a finite number with optional bounds.
+
+    Returns an ``int`` when ``integer=True`` and a ``float`` otherwise.
+    Raises ``ValidationError`` with a user-facing message on bad input.
+    """
+    if value is None or isinstance(value, bool):
+        raise ValidationError(f"{field} must be a number")
+    if isinstance(value, str):
+        text = value.strip()
+        if not text:
+            raise ValidationError(f"{field} must be a number")
+        try:
+            number = float(text)
+        except ValueError:
+            raise ValidationError(f"{field} must be a number") from None
+    elif isinstance(value, (int, float)):
+        number = float(value)
+    else:
+        raise ValidationError(f"{field} must be a number")
+    if not math.isfinite(number):
+        raise ValidationError(f"{field} must be a finite number")
+    if integer and not number.is_integer():
+        raise ValidationError(f"{field} must be an integer")
+    if minimum is not None and maximum is not None:
+        if not minimum <= number <= maximum:
+            raise ValidationError(
+                f"{field} must be a number between {minimum:g} and {maximum:g}"
+            )
+    elif minimum is not None and number < minimum:
+        raise ValidationError(f"{field} must be a number >= {minimum:g}")
+    elif maximum is not None and number > maximum:
+        raise ValidationError(f"{field} must be a number <= {maximum:g}")
+    return int(number) if integer else number
+
+
+def validate_coordinates(values):
+    """Validate optional latitude/longitude fields present in a mapping."""
+    for key, field, minimum, maximum in COORDINATE_FIELDS:
+        if key in values:
+            parse_number(values[key], field, minimum=minimum, maximum=maximum)
+
+
 class DeliviaRequestHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=PUBLIC_DIR, **kwargs)
@@ -63,6 +124,12 @@ class DeliviaRequestHandler(SimpleHTTPRequestHandler):
             self.send_json(self.get_handoff_points_data())
             return
         elif path == '/api/restaurants':
+            # Validate optional traveller coordinates used for restaurant matching.
+            try:
+                validate_coordinates({k: v[-1] for k, v in query.items() if v})
+            except ValidationError as exc:
+                self.send_json({"error": str(exc)}, status=400)
+                return
             self.send_json(self.get_restaurants_data())
             return
         elif path == '/api/orders':
@@ -96,6 +163,8 @@ class DeliviaRequestHandler(SimpleHTTPRequestHandler):
             body = json.loads(post_data.decode('utf-8'))
         except Exception:
             body = {}
+        if not isinstance(body, dict):
+            body = {}
 
         if path == '/api/orders':
             new_id = f"DLV-{len(DB['orders']) + 1000}"
@@ -118,10 +187,24 @@ class DeliviaRequestHandler(SimpleHTTPRequestHandler):
             self.send_json(order, status=201)
             return
         elif path == '/api/ml/eta-refine':
-            distance = float(body.get("distanceKm", 20))
-            speed = float(body.get("currentSpeedKmph", 80))
+            try:
+                distance = parse_number(
+                    body.get("distanceKm", 20), "distanceKm",
+                    minimum=0, maximum=MAX_DISTANCE_KM,
+                )
+                speed = parse_number(
+                    body.get("currentSpeedKmph", 80), "currentSpeedKmph",
+                    minimum=0, maximum=MAX_SPEED_KMPH,
+                )
+                tolls = parse_number(
+                    body.get("tollCountEnRoute", 1), "tollCountEnRoute",
+                    integer=True, minimum=0, maximum=MAX_TOLL_COUNT,
+                )
+                validate_coordinates(body)
+            except ValidationError as exc:
+                self.send_json({"error": str(exc)}, status=400)
+                return
             weather = body.get("weather", "CLEAR")
-            tolls = int(body.get("tollCountEnRoute", 1))
 
             # Heuristic regression model
             raw_eta = (distance / max(30, speed)) * 60
