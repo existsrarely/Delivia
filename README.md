@@ -19,6 +19,9 @@
 
 </div>
 
+> **Try it:** run `python server.py` from `VisionX/` and open <http://localhost:3000> — no third-party packages needed. **Fork** this repo to adapt the route matching, ETA sync or screens for your own corridor or hackathon. If it is genuinely useful, a **star** helps other builders find it. Questions and ideas are welcome in [Discussions](https://github.com/existsrarely/Delivia/discussions); please see [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
+
 ---
 
 ## 📌 The Problem
@@ -191,3 +194,4 @@ Try it, open an issue with what worked or broke, or suggest one improvement. Hon
 - [AgentDesk AI](https://github.com/existsrarely/agentdesk-ai) — visual AI-agent workflow builder that runs locally, demo mode needs no API key.
 - [Delivia](https://github.com/existsrarely/Delivia) — route-matched food delivery prototype for highway travellers, hand-off only at safe pull-over points (SIH 2026, Team VisionX).
 - [Student Agent Skills](https://github.com/existsrarely/student-agent-skills) — five plain-text agent skills for students: DSA tutor, notes maker, resume checker, LinkedIn post and GitHub README writers (MIT).
+
