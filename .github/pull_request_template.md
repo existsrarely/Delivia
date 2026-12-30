@@ -8,7 +8,7 @@ What problem does it solve for travellers, restaurants, drivers or maintainers?
 
 ## How was it tested?
 
-- [ ] `python -m unittest test_delivia -v` from `VisionX/`
+- [ ] `python test_endpoints.py` from `VisionX/`
 - [ ] Ran the prototype locally and checked the affected screen(s)
 - [ ] Not applicable — documentation only
 
